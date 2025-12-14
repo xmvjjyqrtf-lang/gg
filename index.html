@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拖延症测试 | 你是否拖延病患者？</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #ffffff;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #1a1a1a;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        
+        .header {
+            background-color: #000000;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+        
+        .logo-subtitle {
+            font-size: 1rem;
+            opacity: 0.7;
+            letter-spacing: 8px;
+            margin-top: -5px;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .intro {
+            text-align: left;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            color: #cccccc;
+        }
+        
+        .question-container {
+            display: none;
+            margin-bottom: 40px;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question-title {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .option {
+            background-color: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #3a3a3a;
+            border-color: #666;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .option.selected {
+            background-color: #333;
+            border-color: #777;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+        }
+        
+        .option-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background-color: #444;
+            border-radius: 50%;
+            margin-right: 15px;
+            font-weight: bold;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .option.selected .option-number {
+            background-color: #888;
+            color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+        
+        .option-text {
+            font-size: 1.1rem;
+            color: #ffffff;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-prev {
+            background-color: #333;
+            color: white;
+            border: 2px solid #555;
+        }
+        
+        .btn-next {
+            background-color: #444;
+            color: white;
+            border: 2px solid #666;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn-next:hover {
+            background-color: #555;
+        }
+        
+        .btn-prev:hover {
+            background-color: #444;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn i {
+            margin: 0 8px;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #333;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #aaa, #ddd);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            color: #aaa;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .result-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+        
+        .result-score {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #ddd;
+        }
+        
+        .result-desc {
+            background-color: #2a2a2a;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            line-height: 1.7;
+            text-align: left;
+            color: #cccccc;
+            border: 1px solid #444;
+        }
+        
+        .btn-restart {
+            background-color: #333;
+            color: white;
+            border: 2px solid #555;
+            margin: 0 auto;
+        }
+        
+        .btn-restart:hover {
+            background-color: #444;
+        }
+        
+        .start-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .btn-start {
+            background-color: #444;
+            color: white;
+            font-size: 1.2rem;
+            padding: 18px 50px;
+            margin-top: 30px;
+            border: 2px solid #666;
+        }
+        
+        .btn-start:hover {
+            background-color: #555;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #333;
+            background-color: #000;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .logo {
+                font-size: 2.2rem;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .question-title {
+                font-size: 1.3rem;
+            }
+            
+            .option {
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">来测测</div>
+            <div class="logo-subtitle">LAI CE CE</div>
+            <h1>你是否拖延病患者？5分钟快速自我探索</h1>
+        </div>
+        
+        <div class="content">
+            <div class="intro">
+                <p>拖延是许多人都有的习惯，但当它开始影响生活、工作与学业时，可能就成为需要正视的问题。本测试包含10个问题，帮助您了解自己的拖延程度，并提供相应建议。请根据您的实际情况选择最符合的选项。</p>
+            </div>
+            
+            <div class="start-container" id="startContainer">
+                <button class="btn btn-start" id="startBtn">
+                    <i class="fas fa-play-circle"></i> 开始自我探索
+                </button>
+            </div>
+            
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="progress-text">
+                    <span>进度</span>
+                    <span id="progressText">0/10</span>
+                </div>
+            </div>
+            
+            <div id="questionsContainer">
+                <!-- 问题将通过JavaScript动态生成 -->
+            </div>
+            
+            <div class="navigation" id="navigation" style="display: none;">
+                <button class="btn btn-prev" id="prevBtn" disabled>
+                    <i class="fas fa-arrow-left"></i> 上一题
+                </button>
+                <button class="btn btn-next" id="nextBtn">
+                    下一题 <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <div class="result-container" id="resultContainer">
+                <div class="result-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <h2 class="result-title" id="resultTitle">测试结果</h2>
+                <div class="result-score" id="resultScore">您的分数：0/30</div>
+                <div class="result-desc" id="resultDesc">
+                    <!-- 结果描述将通过JavaScript动态生成 -->
+                </div>
+                <button class="btn btn-restart" id="restartBtn">
+                    <i class="fas fa-redo"></i> 重新测试
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>本测试仅供娱乐及参考，不能替代专业心理评估。如有需要，请寻求专业帮助。</p>
+        </div>
+    </div>
+
+    <script>
+        // 测试问题和选项
+        const questions = [
+            {
+                question: "你是否经常把任务拖到最后一刻才开始做？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "当面对一个复杂或困难的任务时，你是否倾向于先做其他简单的事情？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常为自己的拖延行为找借口？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常因为拖延而错过截止日期或让他人失望？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常在应该工作或学习的时间里浏览社交媒体、看视频或做其他无关的事情？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常感到因为拖延而压力山大，但还是不愿意开始任务？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常告诉自己「明天再开始」或「以后再说」？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常因为拖延而感到内疚或自责？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常低估完成任务所需的时间，导致最后匆忙完成？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            },
+            {
+                question: "你是否经常在截止日期前熬夜赶工？",
+                options: [
+                    { text: "从不", score: 0 },
+                    { text: "很少", score: 1 },
+                    { text: "有时", score: 2 },
+                    { text: "经常", score: 3 }
+                ]
+            }
+        ];
+
+        // 结果描述
+        const resultDescriptions = {
+            low: {
+                title: "恭喜！你不是拖延病患者",
+                desc: "你具有良好的时间管理和自我控制能力，能够有效规划和执行任务。你的生活方式有条理，很少因为拖延而感到压力。请保持这种良好的习惯，它将在工作和生活中持续帮助你取得成功。"
+            },
+            medium: {
+                title: "你有轻度拖延倾向",
+                desc: "你偶尔会拖延，但通常在可控范围内。你可能在某些特定类型的任务上更容易拖延，例如复杂、无聊或压力大的任务。建议你尝试使用时间管理工具，如番茄工作法、任务分解等，来进一步提升效率。设定明确的小目标和奖励机制也会有所帮助。"
+            },
+            high: {
+                title: "你可能患有拖延症",
+                desc: "拖延已经对你的生活、工作或学业产生了明显影响。你可能经常感到压力、内疚，甚至自我怀疑。建议你采取积极措施来改善这一状况：<br><br>1. 尝试任务分解法，将大任务拆分成小步骤<br>2. 设定具体的截止日期和提醒<br>3. 寻找问责伙伴或加入支持群体<br>4. 减少干扰源，创造专注的工作环境<br>5. 如果拖延严重影响生活，考虑寻求专业心理帮助"
+            }
+        };
+
+        // 当前问题索引
+        let currentQuestionIndex = 0;
+        // 用户选择的分数
+        let userScores = new Array(questions.length).fill(null);
+
+        // DOM元素
+        const startContainer = document.getElementById('startContainer');
+        const startBtn = document.getElementById('startBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progress');
+        const progressText = document.getElementById('progressText');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const navigation = document.getElementById('navigation');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultScore = document.getElementById('resultScore');
+        const resultDesc = document.getElementById('resultDesc');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // 开始测试
+        startBtn.addEventListener('click', startTest);
+
+        // 初始化问题
+        function initQuestions() {
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.id = `question-${index}`;
+                
+                let optionsHTML = '';
+                q.options.forEach((option, optIndex) => {
+                    optionsHTML += `
+                        <div class="option" data-index="${optIndex}" data-question="${index}">
+                            <div class="option-number">${String.fromCharCode(65 + optIndex)}</div>
+                            <div class="option-text">${option.text}</div>
+                        </div>
+                    `;
+                });
+                
+                questionDiv.innerHTML = `
+                    <h3 class="question-title">${index + 1}. ${q.question}</h3>
+                    <div class="options">
+                        ${optionsHTML}
+                    </div>
+                `;
+                
+                questionsContainer.appendChild(questionDiv);
+                
+                // 为选项添加事件监听器
+                const options = questionDiv.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.addEventListener('click', function() {
+                        const questionIndex = parseInt(this.getAttribute('data-question'));
+                        const optionIndex = parseInt(this.getAttribute('data-index'));
+                        selectOption(questionIndex, optionIndex);
+                    });
+                });
+            });
+        }
+
+        // 开始测试
+        function startTest() {
+            startContainer.style.display = 'none';
+            progressContainer.style.display = 'block';
+            navigation.style.display = 'flex';
+            
+            // 显示第一个问题
+            showQuestion(currentQuestionIndex);
+            updateProgress();
+        }
+
+        // 显示指定问题
+        function showQuestion(index) {
+            // 隐藏所有问题
+            document.querySelectorAll('.question-container').forEach(q => {
+                q.classList.remove('active');
+            });
+            
+            // 显示当前问题
+            document.getElementById(`question-${index}`).classList.add('active');
+            
+            // 更新导航按钮状态
+            prevBtn.disabled = index === 0;
+            
+            // 如果已经选择了答案，高亮显示
+            if (userScores[index] !== null) {
+                const selectedOption = document.querySelector(`#question-${index} .option[data-index="${userScores[index]}"]`);
+                if (selectedOption) {
+                    // 先移除所有选中状态
+                    document.querySelectorAll(`#question-${index} .option`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    // 然后添加选中状态
+                    selectedOption.classList.add('selected');
+                }
+            }
+            
+            // 更新下一题按钮文本
+            nextBtn.textContent = index === questions.length - 1 ? '查看结果' : '下一题';
+            nextBtn.innerHTML = index === questions.length - 1 ? 
+                '查看结果 <i class="fas fa-chart-bar"></i>' : 
+                '下一题 <i class="fas fa-arrow-right"></i>';
+        }
+
+        // 选择选项
+        function selectOption(questionIndex, optionIndex) {
+            // 更新分数
+            userScores[questionIndex] = optionIndex;
+            
+            // 更新UI
+            const options = document.querySelectorAll(`#question-${questionIndex} .option`);
+            options.forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            const selectedOption = document.querySelector(`#question-${questionIndex} .option[data-index="${optionIndex}"]`);
+            selectedOption.classList.add('selected');
+            
+            // 如果不是最后一题，自动进入下一题
+            if (questionIndex < questions.length - 1) {
+                // 延迟一点时间，让用户看到选择效果
+                setTimeout(() => {
+                    currentQuestionIndex = questionIndex + 1;
+                    showQuestion(currentQuestionIndex);
+                    updateProgress();
+                }, 300);
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const answeredCount = userScores.filter(score => score !== null).length;
+            const progressPercent = (answeredCount / questions.length) * 100;
+            
+            progressBar.style.width = `${progressPercent}%`;
+            progressText.textContent = `${answeredCount}/${questions.length}`;
+        }
+
+        // 上一题
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+                updateProgress();
+            }
+        });
+
+        // 下一题/查看结果
+        nextBtn.addEventListener('click', () => {
+            // 检查当前问题是否已回答
+            if (userScores[currentQuestionIndex] === null) {
+                alert('请先选择一个答案再继续');
+                return;
+            }
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+                updateProgress();
+            } else {
+                // 显示结果
+                showResult();
+            }
+        });
+
+        // 显示结果
+        function showResult() {
+            // 计算总分
+            let totalScore = 0;
+            userScores.forEach((scoreIndex, questionIndex) => {
+                if (scoreIndex !== null) {
+                    totalScore += questions[questionIndex].options[scoreIndex].score;
+                }
+            });
+            
+            // 确定结果级别
+            let resultLevel;
+            if (totalScore <= 10) {
+                resultLevel = 'low';
+            } else if (totalScore <= 20) {
+                resultLevel = 'medium';
+            } else {
+                resultLevel = 'high';
+            }
+            
+            // 更新结果UI
+            resultTitle.textContent = resultDescriptions[resultLevel].title;
+            resultScore.textContent = `您的分数：${totalScore}/30`;
+            resultDesc.innerHTML = resultDescriptions[resultLevel].desc;
+            
+            // 隐藏问题和导航，显示结果
+            questionsContainer.style.display = 'none';
+            navigation.style.display = 'none';
+            progressContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+        }
+
+        // 重新开始测试
+        restartBtn.addEventListener('click', () => {
+            // 重置状态
+            currentQuestionIndex = 0;
+            userScores = new Array(questions.length).fill(null);
+            
+            // 重置UI
+            questionsContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+            startContainer.style.display = 'block';
+            progressContainer.style.display = 'none';
+            navigation.style.display = 'none';
+            
+            // 重置所有选项选择
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 显示第一个问题
+            showQuestion(currentQuestionIndex);
+        });
+
+        // 初始化问题
+        initQuestions();
+    </script>
+</body>
+</html>
